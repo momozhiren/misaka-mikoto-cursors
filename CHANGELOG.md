@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.2 — 2026-12-25
+
+- 修复 `busy.ani`：每帧改为带热点的 CUR（64px 热点 (32, 33)），预览页同步使用该热点、动画间隔改为 100 ms。
+- 修复本地控制面板（`tools/cursor-control-server.py`）：路径/脚本名/输出目录一致，加入参数校验、Origin/Content-Type 校验，`/api/config` 返回当前设置，系统指针刷新与大小设置改为检查返回值。
+- 修复 `Install.bat`/`Uninstall.bat` 脚本：写入 `Scheme` 方案名，备份移到 `%LOCALAPPDATA%\MisakaMikotoackup-cursors.reg` 并检查导出结果；卸载先恢复注册表再删文件并清理 `%windir%\Cursors\MisakaMikoto`。
+- 修复 `package.json` 的 npm 脚本工作目录（`cd src && ...`），新增 `npm run build`；新增 `requirements.txt`；版本号 1.0.2。
+- 新增 `src/build_preview.py` 重新生成 `preview.html`；形象大小滑块上限改为 110%（对应 `CHAR_SCALE` 的安全上限 1.10）。
+- 删除仓库中误提交的旧构建目录 `src/dist4/`；文档同步 ANI 只有 32/48/64、release 资产名、备份位置等内容。
+
 ## v1.0.1 — 2026-12-25
 
 - 修复角色上衣（背带裙）下半部分被抠图误删、出现白色方块的问题。

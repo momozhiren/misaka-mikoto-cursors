@@ -1,13 +1,13 @@
-import json, os, sys
+import json, os
 from PIL import Image
-from curlib import add_sticker_outline, trim, fit, make_cur, make_ico, make_ani
+from curlib import add_sticker_outline, trim, fit, make_cur, make_ani
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(ROOT)
 
 manifest = json.load(open('out/svg/manifest.json', encoding='utf-8'))
 
-DIST = 'dist4'
+DIST = 'dist'
 CURDIR = os.path.join(DIST, 'MisakaMikoto_Cursors', 'cursors')
 os.makedirs(CURDIR, exist_ok=True)
 PREV = os.path.join(DIST, 'MisakaMikoto_Cursors', 'preview')
@@ -26,13 +26,15 @@ NAME_MAP = {
 ORDER = ['arrow', 'help', 'appstarting', 'crosshair', 'ibeam', 'nwpen', 'no',
          'sizens', 'sizewe', 'sizenwse', 'sizenesw', 'sizeall', 'uparrow', 'hand', 'pin', 'person']
 
+ANISIZES = [32, 48, 64]
+ANI_FRAME_LIMIT = 65536  # ANI icon chunk offsets are 16-bit; keep each frame well below 64 KiB
+
 
 def prep(name, out_png_name=None):
     img = Image.open(f'out/png/{name}.png').convert('RGBA')
     img = add_sticker_outline(img)
     area, (x0, y0) = trim(img)
     if out_png_name:
-        # save a crisp 512-px preview
         canvas, scale, offx, offy = fit(area, 512, pad_ratio=0.03)
         canvas.save(os.path.join(PREV, out_png_name))
     return area, (x0, y0)
@@ -66,25 +68,33 @@ for name in ORDER:
     hotspots[name] = hs
     print('cur', NAME_MAP[name], len(blob), 'bytes; hotspot@96', hs[96])
 
-# ---- busy animation ----
+# ---- busy animation: each frame is a CUR blob with its own hotspot ----
 busy = manifest['busy']
 hx, hy = busy['hot'][0] * 2, busy['hot'][1] * 2
-ANISIZES = [32, 48, 64]
-frames_ico = []
+frames_cur = []
+busy_hs = {}
 for i, fpath in enumerate(busy['frames']):
     fname = os.path.basename(fpath)[:-4]
     area, (x0, y0) = prep(fname, f'{fname}.png')
-    imgs = []
+    entries = []
     for size in ANISIZES:
         canvas, scale, offx, offy = fit(area, size)
-        imgs.append(canvas)
+        hx_t = clamp(round(offx + (hx - x0) * scale), 0, size - 1)
+        hy_t = clamp(round(offy + (hy - y0) * scale), 0, size - 1)
+        entries.append((canvas, (hx_t, hy_t)))
+        busy_hs[size] = (hx_t, hy_t)
         if size == 64:
             canvas.save(os.path.join(P64, f'{fname}.png'))
-    frames_ico.append(make_ico(imgs))
-ani = make_ani(frames_ico, jiffies_per_frame=6)  # 60/6 = 10 fps
-open(os.path.join(CURDIR, 'busy.ani'), 'wb').write(ani)
-print('ani busy.ani', len(ani), 'bytes,', len(frames_ico), 'frames')
+    blob = make_cur(entries)
+    assert len(blob) < ANI_FRAME_LIMIT, f'{fname}: frame is {len(blob)} bytes, ANI limit is 64 KiB'
+    frames_cur.append(blob)
 
-json.dump({'hotspots': hotspots, 'sizes': SIZES, 'ani_sizes': ANISIZES},
+ani = make_ani(frames_cur, jiffies_per_frame=6)  # 60/6 = 10 fps, 100 ms per frame
+open(os.path.join(CURDIR, 'busy.ani'), 'wb').write(ani)
+hotspots['busy'] = busy_hs
+print('ani busy.ani', len(ani), 'bytes,', len(frames_cur), 'frames; hotspot@64', busy_hs[64])
+
+json.dump({'hotspots': hotspots, 'sizes': SIZES, 'ani_sizes': ANISIZES,
+           'ani_jiffies_per_frame': 6},
           open('out/hotspots.json', 'w'), indent=1)
 print('done')

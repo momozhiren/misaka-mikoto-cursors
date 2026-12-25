@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 backup-cursors.reg
 settings.json
+
+# old build output
+src/dist4/

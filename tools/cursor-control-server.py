@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Local control panel for the Misaka Mikoto chibi cursor pack."""
+"""Local control panel for the Misaka Mikoto chibi cursor pack.
+
+Serves ../pack/preview.html and lets the page rebuild + apply the cursor set
+(cursor size + character scale) on this Windows machine.
+"""
+import ctypes
 import http.server
 import json
 import os
@@ -7,38 +12,70 @@ import shutil
 import subprocess
 import sys
 import threading
-import ctypes
 import winreg
 
-HOME = os.path.expanduser('~')
-BUILD = os.path.join(ROOT, '..', 'src')
 ROOT = os.path.dirname(os.path.abspath(__file__))
+BUILD = os.path.join(ROOT, '..', 'src')
 PAGE = os.path.join(ROOT, '..', 'pack', 'preview.html')
+SETTINGS = os.path.join(ROOT, 'settings.json')
 CUR_DST = os.path.join(os.environ['LOCALAPPDATA'], 'Microsoft', 'Windows', 'Cursors', 'MisakaMikoto')
 SRC_CURS = os.path.join(BUILD, 'dist', 'MisakaMikoto_Cursors', 'cursors')
 PY = sys.executable
 
+ALLOWED_SIZES = (32, 48, 64, 96)
+CHAR_SCALE_MIN, CHAR_SCALE_MAX = 0.70, 1.10
 LOCK = threading.Lock()
+
+
+def load_settings():
+    try:
+        with open(SETTINGS, encoding='utf-8') as f:
+            s = json.load(f)
+        return {'cursorSize': int(s.get('cursorSize', 32)), 'charScale': float(s.get('charScale', 1.0))}
+    except Exception:
+        return {'cursorSize': 32, 'charScale': 1.0}
+
+
+def check_build_env():
+    for f in ('compose.mjs', 'render.mjs', 'build.py'):
+        if not os.path.exists(os.path.join(BUILD, f)):
+            raise RuntimeError('missing src/' + f)
+    if shutil.which('node') is None:
+        raise RuntimeError('Node.js not found in PATH')
+    try:
+        import PIL  # noqa: F401
+    except Exception:
+        raise RuntimeError('Python Pillow not installed (pip install pillow)')
 
 
 def apply(cursor_size, char_scale):
     cursor_size = int(cursor_size)
-    char_scale = max(0.70, min(1.25, float(char_scale)))
+    if cursor_size not in ALLOWED_SIZES:
+        raise ValueError('cursorSize must be one of %s' % (ALLOWED_SIZES,))
+    char_scale = max(CHAR_SCALE_MIN, min(CHAR_SCALE_MAX, float(char_scale)))
+    check_build_env()
+
     env = dict(os.environ, CHAR_SCALE=str(char_scale))
-    for cmd in (['node', 'compose4.mjs'], ['node', 'render4.mjs'], [PY, 'build4.py']):
+    for cmd in (['node', 'compose.mjs'], ['node', 'render.mjs'], [PY, 'build.py']):
         r = subprocess.run(cmd, cwd=BUILD, env=env, capture_output=True, text=True, timeout=300)
         if r.returncode != 0:
             raise RuntimeError((r.stderr or r.stdout or '')[-800:])
+
     os.makedirs(CUR_DST, exist_ok=True)
     for f in os.listdir(SRC_CURS):
         shutil.copy2(os.path.join(SRC_CURS, f), os.path.join(CUR_DST, f))
+
     key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Control Panel\Cursors', 0, winreg.KEY_SET_VALUE)
     winreg.SetValueEx(key, 'CursorBaseSize', 0, winreg.REG_DWORD, cursor_size)
     winreg.CloseKey(key)
-    ctypes.windll.user32.SystemParametersInfoW(0x0057, 0, None, 3)
-    # undocumented SPI that actually resizes the live cursors (0x2029, pvParam=cursor size)
-    ctypes.windll.user32.SystemParametersInfoW(0x2029, 0, ctypes.c_void_p(cursor_size), 1)
-    with open(os.path.join(ROOT, 'settings.json'), 'w', encoding='utf-8') as fh:
+
+    user32 = ctypes.windll.user32
+    user32.SystemParametersInfoW(0x0057, 0, None, 0)  # reload cursor scheme
+    ok = user32.SystemParametersInfoW(0x2029, 0, ctypes.c_void_p(cursor_size), 1)  # live cursor size
+    if not ok:
+        raise RuntimeError('SystemParametersInfo(0x2029) failed')
+
+    with open(SETTINGS, 'w', encoding='utf-8') as fh:
         json.dump({'cursorSize': cursor_size, 'charScale': char_scale}, fh)
     return {'ok': True, 'cursorSize': cursor_size, 'charScale': char_scale}
 
@@ -55,12 +92,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _same_origin(self):
+        origin = self.headers.get('Origin')
+        if origin is None:
+            return True  # same-origin fetch omits Origin only in a few older clients; we still require JSON below
+        return origin in ('http://127.0.0.1:8765', 'http://localhost:8765')
+
     def do_GET(self):
         if self.path in ('/', '/index.html', '/preview.html'):
             with open(PAGE, 'rb') as f:
                 self._send(200, 'text/html; charset=utf-8', f.read())
         elif self.path == '/api/config':
-            self._send(200, 'application/json; charset=utf-8', json.dumps({'ok': True}).encode())
+            cfg = load_settings()
+            self._send(200, 'application/json; charset=utf-8',
+                       json.dumps({'ok': True, **cfg}).encode())
         else:
             self._send(404, 'text/plain; charset=utf-8', b'not found')
 
@@ -68,14 +113,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path != '/api/apply':
             self._send(404, 'text/plain; charset=utf-8', b'not found')
             return
+        if not self._same_origin() or 'application/json' not in (self.headers.get('Content-Type') or ''):
+            self._send(403, 'application/json; charset=utf-8',
+                       json.dumps({'ok': False, 'error': 'forbidden'}).encode())
+            return
         try:
             n = int(self.headers.get('Content-Length', 0))
+            if n > 4096:
+                raise ValueError('request too large')
             data = json.loads(self.rfile.read(n) or b'{}')
             with LOCK:
                 res = apply(data.get('cursorSize', 64), data.get('charScale', 1.0))
             self._send(200, 'application/json; charset=utf-8', json.dumps(res).encode())
         except Exception as e:  # noqa
-            self._send(500, 'application/json; charset=utf-8', json.dumps({'ok': False, 'error': str(e)}).encode())
+            self._send(500, 'application/json; charset=utf-8',
+                       json.dumps({'ok': False, 'error': str(e)}).encode())
 
 
 if __name__ == '__main__':

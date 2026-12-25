@@ -1,0 +1,2 @@
+# Python side of the build (src/build.py, src/build_preview.py, src/curlib.py)
+pillow>=10.0
