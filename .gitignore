@@ -1,0 +1,7 @@
+node_modules/
+src/out/
+src/dist/
+__pycache__/
+*.pyc
+backup-cursors.reg
+settings.json

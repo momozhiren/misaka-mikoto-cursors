@@ -1,0 +1,43 @@
+﻿御坂美琴 Q版鼠标指针 · Misaka Mikoto Chibi Cursors
+==============================================
+
+包含 17 个光标（16 个静态 .cur + 1 个 8 帧动态 .ani），每个光标内含 32 / 48 / 64 / 96 四种尺寸。
+
+一、安装（推荐，不需要管理员）
+  双击 Install.bat，等窗口提示 [OK] 即可。
+  如果没立刻变化：右键桌面 → 个性化 → 主题 → 鼠标光标 → 方案里选「御坂美琴Q版」→ 应用。
+
+二、另一种安装方式（需要管理员）
+  右键 install.inf → 「安装」（Win11 选「显示更多选项」→ 安装），
+  然后到 鼠标属性 → 指针 → 方案里选「御坂美琴Q版」→ 应用。
+
+三、调整大小
+  设置 → 蓝牙和其他设备 → 鼠标 → 其他鼠标设置 → 指针 → 「使用默认指针大小」关掉，
+  拖动滑块即可（32~96 都有原图，越大越清晰）。
+
+四、卸载
+  双击 Uninstall.bat 即可恢复安装前的指针方案。
+
+五、文件清单
+  arrow.cur        普通选择 (Arrow)
+  help.cur         帮助选择 (Help Select)
+  appstarting.cur  后台工作 (Working in Background)
+  busy.ani         忙碌 (Busy) —— 8 帧电光旋转动画
+  crosshair.cur    精确选择 (Precision Select)
+  ibeam.cur        文本选择 (Text Select)
+  nwpen.cur        手写 (Handwriting)
+  no.cur           不可用 (Unavailable)
+  sizens.cur       垂直调整 (SizeNS)
+  sizewe.cur       水平调整 (SizeWE)
+  sizenwse.cur     斜角调整 1 (SizeNWSE)
+  sizenesw.cur     斜角调整 2 (SizeNESW)
+  sizeall.cur      移动 (SizeAll)
+  uparrow.cur      候选选择 (UpArrow)
+  hand.cur         链接选择 (Hand)
+  pin.cur          位置选择 (Pin)
+  person.cur       人员选择 (Person)
+
+六、其他
+  preview.html     用浏览器打开可以在线试每个光标（含忙碌动画）。
+  preview/         每个光标的 512px 预览图。
+  本套为同人二创桌面美化，仅供个人使用；角色版权属于原作方。

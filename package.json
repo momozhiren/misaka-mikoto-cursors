@@ -1,0 +1,14 @@
+{
+  "name": "misaka-mikoto-cursors",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chibi Misaka Mikoto mouse cursor pack for Windows (source build scripts)",
+  "scripts": {
+    "build:svg": "node src/compose.mjs",
+    "build:png": "node src/render.mjs",
+    "build:cur": "python src/build.py"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}
