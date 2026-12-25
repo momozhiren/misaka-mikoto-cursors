@@ -7,7 +7,7 @@ const C = {
   blouse: '#FFFCF5', blouseLine: '#D8CDBE',
   vest: '#EACFA8', vestLine: '#B99262',
   ink: '#4A2711',
-  blue: '#43BDF5', blueDark: '#1F7FC4', icon: '#43BDF5',
+  blue: '#43BDF5', blueDark: '#1F7FC4', icon: process.env.ICON_COLOR || '#43BDF5',
   yellow: '#FFD35C', yellowDark: '#D9A21F',
   pink: '#FF97AE', red: '#FF6B7A', redDark: '#E04455',
   green: '#7CD9A4',

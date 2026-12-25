@@ -97,6 +97,7 @@ html = r"""<!DOCTYPE html>
   .ctl { display:flex; align-items:center; gap:10px; font-size:14px; color:#33506b; white-space:nowrap; }
   .ctl input[type=range] { width:180px; accent-color: var(--blue); }
   .ctl .val { min-width:50px; text-align:right; font-variant-numeric: tabular-nums; color:#3a97cc; font-weight:600; }
+  .ctl select { border:1px solid var(--line); border-radius:8px; padding:5px 8px; font-size:13px; color:#33506b; background:#fff; }
   .apply { border:0; border-radius:10px; padding:9px 18px; font-size:14px; font-weight:600; color:#fff; background:linear-gradient(180deg,#5cc6ff,#2f9ce0); cursor:pointer; box-shadow:0 4px 12px rgba(67,189,245,.35); }
   .apply:disabled { opacity:.5; cursor:default; }
   .msg { font-size:12px; color:#3a97cc; max-width:280px; }
@@ -137,6 +138,14 @@ html = r"""<!DOCTYPE html>
       <input type="range" id="charRange" min="120" max="185" step="1" value="168">
       <span class="val" id="charVal">100%</span>
     </label>
+    <label class="ctl">图标颜色
+      <select id="iconColor">
+        <option value="#43BDF5">电光蓝</option>
+        <option value="#23375F">深蓝</option>
+        <option value="#FFC83D">暖金</option>
+        <option value="#F2F6FF">浅白</option>
+      </select>
+    </label>
     <button id="applyBtn" class="apply">应用到桌面</button>
     <span id="applyMsg" class="msg"></span>
   </div>
@@ -151,7 +160,7 @@ html = r"""<!DOCTYPE html>
   也可以在资源管理器右键 <code>install.inf</code> → 安装，再到 <b>鼠标属性 → 指针</b> 里选择「御坂美琴Q版」。<br>
   想恢复原样双击 <code>Uninstall.bat</code>。嫌光标小就在 <b>设置 → 鼠标 → 其他鼠标设置 → 指针</b> 里调「指针大小」（注意：Windows 自带的指针大小滑块在 96px 之外可能只做模糊放大，清晰度以 32/48/64/96 原图为准）。<br>
   <h2>在线微调（可选）</h2>
-  形象大小滑块最大 110%。滑块只是本地缩放预览，真正应用到桌面请用 <code>tools/cursor-control-server.py</code> 启动的本地面板（默认 <code>http://127.0.0.1:8765</code>），可在 70%~110% 之间重新生成并应用。
+  形象大小滑块最大 110%，图标颜色可选电光蓝 / 深蓝 / 暖金 / 浅白。滑块和下拉框只是本页预览，真正应用到桌面请用 <code>tools/cursor-control-server.py</code> 启动的本地面板（默认 <code>http://127.0.0.1:8765</code>），点「应用到桌面」后会按当前 70%~110% 和所选颜色重新生成并替换桌面光标（本页预览图在重新生成前仍显示旧颜色）。
 </footer>
 <script>
 (function () {
@@ -184,8 +193,23 @@ html = r"""<!DOCTYPE html>
   applyCursorSize();
   applyCharSize();
 
+  var iconColor = document.getElementById('iconColor');
   var applyBtn = document.getElementById('applyBtn');
   var applyMsg = document.getElementById('applyMsg');
+  if (location.protocol.indexOf('http') === 0) {
+    fetch('/api/config').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) return;
+      var si = SIZES.indexOf(j.cursorSize);
+      if (si >= 0) sizeRange.value = si;
+      charRange.value = Math.round(j.charScale * 168);
+      if (j.iconColor) {
+        var opt = Array.prototype.slice.call(iconColor.options).filter(function (o) { return o.value.toUpperCase() === j.iconColor.toUpperCase(); })[0];
+        if (opt) iconColor.value = opt.value;
+      }
+      applyCursorSize();
+      applyCharSize();
+    }).catch(function () {});
+  }
   if (location.protocol.indexOf('http') !== 0) {
     applyMsg.textContent = '桌面调整需通过控制面板打开：http://127.0.0.1:8765（先运行 tools/cursor-control-server.py）';
   }
@@ -196,9 +220,9 @@ html = r"""<!DOCTYPE html>
     fetch('/api/apply', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cursorSize: SIZES[+sizeRange.value], charScale: (+charRange.value) / 168 })
+      body: JSON.stringify({ cursorSize: SIZES[+sizeRange.value], charScale: (+charRange.value) / 168, iconColor: iconColor.value })
     }).then(function (r) { return r.json(); }).then(function (j) {
-      applyMsg.textContent = j.ok ? ('已应用到桌面：光标 ' + j.cursorSize + 'px，形象 ' + Math.round(j.charScale * 100) + '%') : ('失败：' + j.error);
+      applyMsg.textContent = j.ok ? ('已应用到桌面：光标 ' + j.cursorSize + 'px，形象 ' + Math.round(j.charScale * 100) + '%，图标 ' + j.iconColor) : ('失败：' + j.error);
     }).catch(function (e) {
       applyMsg.textContent = '请求失败：' + e;
     }).finally(function () { applyBtn.disabled = false; });

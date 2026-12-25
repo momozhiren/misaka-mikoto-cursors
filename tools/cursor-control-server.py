@@ -24,6 +24,7 @@ PY = sys.executable
 
 ALLOWED_SIZES = (32, 48, 64, 96)
 CHAR_SCALE_MIN, CHAR_SCALE_MAX = 0.70, 1.10
+DEFAULT_ICON_COLOR = '#43BDF5'
 LOCK = threading.Lock()
 
 
@@ -31,9 +32,18 @@ def load_settings():
     try:
         with open(SETTINGS, encoding='utf-8') as f:
             s = json.load(f)
-        return {'cursorSize': int(s.get('cursorSize', 32)), 'charScale': float(s.get('charScale', 1.0))}
+        return {'cursorSize': int(s.get('cursorSize', 32)),
+                'charScale': float(s.get('charScale', 1.0)),
+                'iconColor': normalize_color(s.get('iconColor', DEFAULT_ICON_COLOR))}
     except Exception:
-        return {'cursorSize': 32, 'charScale': 1.0}
+        return {'cursorSize': 32, 'charScale': 1.0, 'iconColor': DEFAULT_ICON_COLOR}
+
+
+def normalize_color(value):
+    if not isinstance(value, str) or len(value) != 7 or not value.startswith('#'):
+        raise ValueError('iconColor must look like #RRGGBB')
+    int(value[1:], 16)
+    return value.upper()
 
 
 def check_build_env():
@@ -48,14 +58,15 @@ def check_build_env():
         raise RuntimeError('Python Pillow not installed (pip install pillow)')
 
 
-def apply(cursor_size, char_scale):
+def apply(cursor_size, char_scale, icon_color=DEFAULT_ICON_COLOR):
     cursor_size = int(cursor_size)
     if cursor_size not in ALLOWED_SIZES:
         raise ValueError('cursorSize must be one of %s' % (ALLOWED_SIZES,))
     char_scale = max(CHAR_SCALE_MIN, min(CHAR_SCALE_MAX, float(char_scale)))
+    icon_color = normalize_color(icon_color)
     check_build_env()
 
-    env = dict(os.environ, CHAR_SCALE=str(char_scale))
+    env = dict(os.environ, CHAR_SCALE=str(char_scale), ICON_COLOR=icon_color)
     for cmd in (['node', 'compose.mjs'], ['node', 'render.mjs'], [PY, 'build.py']):
         r = subprocess.run(cmd, cwd=BUILD, env=env, capture_output=True, text=True, timeout=300)
         if r.returncode != 0:
@@ -76,8 +87,8 @@ def apply(cursor_size, char_scale):
         raise RuntimeError('SystemParametersInfo(0x2029) failed')
 
     with open(SETTINGS, 'w', encoding='utf-8') as fh:
-        json.dump({'cursorSize': cursor_size, 'charScale': char_scale}, fh)
-    return {'ok': True, 'cursorSize': cursor_size, 'charScale': char_scale}
+        json.dump({'cursorSize': cursor_size, 'charScale': char_scale, 'iconColor': icon_color}, fh)
+    return {'ok': True, 'cursorSize': cursor_size, 'charScale': char_scale, 'iconColor': icon_color}
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -123,7 +134,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 raise ValueError('request too large')
             data = json.loads(self.rfile.read(n) or b'{}')
             with LOCK:
-                res = apply(data.get('cursorSize', 64), data.get('charScale', 1.0))
+                res = apply(data.get('cursorSize', 64), data.get('charScale', 1.0), data.get('iconColor', DEFAULT_ICON_COLOR))
             self._send(200, 'application/json; charset=utf-8', json.dumps(res).encode())
         except Exception as e:  # noqa
             self._send(500, 'application/json; charset=utf-8',

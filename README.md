@@ -69,6 +69,7 @@ Windows 用的**御坂美琴 Q 版鼠标指针皮肤**：17 个光标（16 个 `
 
 - **光标大小**：32 / 48 / 64 / 96 px，写系统指针大小（`HKCU\Control Panel\Cursors\CursorBaseSize`）。
 - **形象大小**：70% ~ 110%（超过 110% 时角色会被光标画布裁切，所以做了上限），会重新拼图生成一套新的 `.cur` / `.ani` 并替换。
+- **图标颜色**：电光蓝 / 深蓝 / 暖金 / 浅白，重新拼图时改图标描边色（构建时也可用 `ICON_COLOR=#23375F node src/compose.mjs` 指定）。
 - 设置会保存到 `tools/settings.json`；`reapply.py` 可以手动再应用一次（登录自启未内置）。
 
 运行需要本机有 Node.js（先在仓库根目录 `npm ci` 装 sharp）和 Python 3 + Pillow（`pip install -r requirements.txt`）。
@@ -84,7 +85,7 @@ npm run build         # 依次: compose.mjs -> render.mjs -> build.py -> build_p
 
 也可以分步：`cd src && node compose.mjs && node render.mjs && python build.py && python build_preview.py`。
 
-`CHAR_SCALE=0.9 node compose.mjs` 可以调整角色在光标画面中的比例（默认 1.0，安全范围建议 0.70 ~ 1.10）。
+`CHAR_SCALE=0.9 node compose.mjs` 可以调整角色在光标画面中的比例（默认 1.0，安全范围建议 0.70 ~ 1.10）；`ICON_COLOR=#23375F` 可改图标描边色（默认 `#43BDF5`）。
 构建产物在 `src/dist/MisakaMikoto_Cursors/`（`cursors/` 里的 .cur / .ani、512px 预览图和 `preview.html`）。
 发布前把 `cursors/`、`preview/`、`preview.html` 同步到 `pack/` 即可。
 
