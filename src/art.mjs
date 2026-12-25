@@ -7,7 +7,7 @@ const C = {
   blouse: '#FFFCF5', blouseLine: '#D8CDBE',
   vest: '#EACFA8', vestLine: '#B99262',
   ink: '#4A2711',
-  blue: '#43BDF5', blueDark: '#1F7FC4',
+  blue: '#43BDF5', blueDark: '#1F7FC4', icon: '#23375F',
   yellow: '#FFD35C', yellowDark: '#D9A21F',
   pink: '#FF97AE', red: '#FF6B7A', redDark: '#E04455',
   green: '#7CD9A4',
@@ -157,11 +157,11 @@ export function chibi(o = {}) {
 
 /* ---------------- glyph helpers ---------------- */
 
-function dbl(d, { fill = '#fff', stroke = C.blue, sw = 9, ol = 22 } = {}) {
+function dbl(d, { fill = '#fff', stroke = C.icon, sw = 9, ol = 22 } = {}) {
   return `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="${sw + ol}" stroke-linejoin="round" stroke-linecap="round"/>
           <path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
-function dblPoly(points, { fill = '#fff', stroke = C.blue, sw = 9, ol = 22 } = {}) {
+function dblPoly(points, { fill = '#fff', stroke = C.icon, sw = 9, ol = 22 } = {}) {
   return `<polygon points="${points}" fill="#fff" stroke="#fff" stroke-width="${sw + ol}" stroke-linejoin="round" stroke-linecap="round"/>
           <polygon points="${points}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
@@ -182,7 +182,7 @@ export function arrowGlyph(x, y, s = 5.2) {
   return { svg: dblPoly(pts, { sw: 8, ol: 20 }), tip: [x, y] };
 }
 
-export function questionGlyph(x, y, s = 1, color = C.blue) {
+export function questionGlyph(x, y, s = 1, color = C.icon) {
   const d = `M ${x - 16 * s} ${y - 16 * s} C ${x - 16 * s} ${y - 40 * s} ${x + 20 * s} ${y - 42 * s} ${x + 20 * s} ${y - 12 * s} C ${x + 20 * s} ${y + 4 * s} ${x} ${y + 6 * s} ${x} ${y + 26 * s}`;
   return `<g>
     <path d="${d}" fill="none" stroke="#fff" stroke-width="${20 * s + 20}" stroke-linecap="round" stroke-linejoin="round"/>
@@ -192,7 +192,7 @@ export function questionGlyph(x, y, s = 1, color = C.blue) {
   </g>`;
 }
 
-export function iBeamGlyph(cx, cy, s = 1, color = C.blue) {
+export function iBeamGlyph(cx, cy, s = 1, color = C.icon) {
   const h = 96 * s, w = 26 * s;
   const d = `M ${cx - w} ${cy - h} H ${cx + w} M ${cx - w} ${cy + h} H ${cx + w} M ${cx} ${cy - h} V ${cy + h}`;
   return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -201,7 +201,7 @@ export function iBeamGlyph(cx, cy, s = 1, color = C.blue) {
   </g>`;
 }
 
-export function crosshairGlyph(cx, cy, s = 1, color = C.blue) {
+export function crosshairGlyph(cx, cy, s = 1, color = C.icon) {
   const r = 40 * s, arm = 86 * s;
   const d = `M ${cx - arm} ${cy} H ${cx + arm} M ${cx} ${cy - arm} V ${cy + arm}`;
   return `<g fill="none" stroke-linecap="round">
@@ -222,7 +222,7 @@ export function prohibitGlyph(cx, cy, r = 74) {
 }
 
 // double-headed arrow centered at (cx, cy), angle in degrees, total length L
-export function doubleArrow(cx, cy, angle, L = 180, color = C.blue) {
+export function doubleArrow(cx, cy, angle, L = 180, color = C.icon) {
   const r = L / 2, hw = 24, hl = 42, sw = 13;
   const pts = [
     [0, -r], [hw, -r + hl], [hw * 0.38, -r + hl], [hw * 0.38, r - hl], [hw, r - hl], [0, r],
@@ -235,18 +235,18 @@ export function doubleArrow(cx, cy, angle, L = 180, color = C.blue) {
   </g>`;
 }
 
-export function fourWay(cx, cy, L = 250, color = C.blue) {
+export function fourWay(cx, cy, L = 250, color = C.icon) {
   return `<g>${doubleArrow(cx, cy, 0, L, color)}${doubleArrow(cx, cy, 90, L, color)}</g>`;
 }
 
-export function upArrowGlyph(cx, cy, s = 1, color = C.blue) {
+export function upArrowGlyph(cx, cy, s = 1, color = C.icon) {
   const h = 86 * s, hw = 40 * s, hw2 = 16 * s;
   const pts = [[0, -h], [hw, 6 * s], [hw2, 6 * s], [hw2, h], [-hw2, h], [-hw2, 6 * s], [-hw, 6 * s]]
     .map(([x, y]) => `${(cx + x).toFixed(1)},${(cy + y).toFixed(1)}`).join(' ');
   return dblPoly(pts, { sw: 9, ol: 22 });
 }
 
-export function pinGlyph(x, y, s = 1, color = C.blue) {
+export function pinGlyph(x, y, s = 1, color = C.icon) {
   // tip at (x, y); head above
   const r = 46 * s, cy = y - 118 * s;
   const d = `M ${x} ${y} C ${x - 16 * s} ${y - 34 * s} ${x - r} ${cy + 30 * s} ${x - r} ${cy} A ${r} ${r} 0 1 1 ${x + r} ${cy} C ${x + r} ${cy + 30 * s} ${x + 16 * s} ${y - 34 * s} ${x} ${y} Z`;
@@ -258,16 +258,16 @@ export function penGlyph(x, y, s = 1, rot = 40) {
   const g = `
     <g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
       <path d="M 0 0 L -18 -42 L 18 -42 Z" fill="#fff" stroke="#fff" stroke-width="20" stroke-linejoin="round"/>
-      <path d="M 0 0 L -18 -42 L 18 -42 Z" fill="${C.yellow}" stroke="${C.blueDark}" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M 0 0 L -18 -42 L 18 -42 Z" fill="${C.yellow}" stroke="${C.iconDark}" stroke-width="7" stroke-linejoin="round"/>
       <rect x="-20" y="-128" width="40" height="88" rx="14" fill="#fff" stroke="#fff" stroke-width="20"/>
-      <rect x="-20" y="-128" width="40" height="88" rx="14" fill="#fff" stroke="${C.blue}" stroke-width="8"/>
-      <rect x="-20" y="-128" width="40" height="30" rx="14" fill="${C.pink}" stroke="${C.blue}" stroke-width="8"/>
-      <path d="M -14 -42 H 14" stroke="${C.blueDark}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="-20" y="-128" width="40" height="88" rx="14" fill="#fff" stroke="${C.icon}" stroke-width="8"/>
+      <rect x="-20" y="-128" width="40" height="30" rx="14" fill="${C.pink}" stroke="${C.icon}" stroke-width="8"/>
+      <path d="M -14 -42 H 14" stroke="${C.iconDark}" stroke-width="7" stroke-linecap="round"/>
     </g>`;
   return { svg: g, tip: [x, y] };
 }
 
-export function handGlyph(x, y, s = 1, color = C.blue) {
+export function handGlyph(x, y, s = 1, color = C.icon) {
   // fingertip at (x, y); standard pointing hand silhouette below-right
   const pts = `M 0 0
     C 10 0 16 7 16 18 L 16 66
@@ -290,11 +290,11 @@ export function bolt(cx, cy, rot = 0, s = 1, fill = C.yellow) {
     .map(([x, y]) => `${(x * s).toFixed(1)},${(y * s).toFixed(1)}`).join(' ');
   return `<g transform="translate(${cx} ${cy}) rotate(${rot})">
     <polygon points="${pts}" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round"/>
-    <polygon points="${pts}" fill="${fill}" stroke="${C.blue}" stroke-width="7" stroke-linejoin="round"/>
+    <polygon points="${pts}" fill="${fill}" stroke="${C.icon}" stroke-width="7" stroke-linejoin="round"/>
   </g>`;
 }
 
-export function zzz(x, y, s = 1, color = C.blue) {
+export function zzz(x, y, s = 1, color = C.icon) {
   const t = (txt, tx, ty, fs) => `<text x="${tx}" y="${ty}" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="${fs}" fill="${color}" stroke="#fff" stroke-width="14" paint-order="stroke" stroke-linejoin="round">${txt}</text>`;
   return `<g transform="translate(${x} ${y}) scale(${s})">${t('z', 0, 0, 40)}${t('z', 26, -32, 54)}${t('Z', 66, -74, 74)}</g>`;
 }
@@ -304,7 +304,7 @@ export function dotsRing(cx, cy, r, n, rot = 0, dot = 11) {
   for (let i = 0; i < n; i++) {
     const a = (rot + i * 360 / n) * Math.PI / 180;
     const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dot}" fill="#fff" stroke="#fff" stroke-width="16"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dot}" fill="${C.blue}"/>`;
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dot}" fill="#fff" stroke="#fff" stroke-width="16"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dot}" fill="${C.icon}"/>`;
   }
   return out;
 }

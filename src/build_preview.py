@@ -229,3 +229,18 @@ html = (html.replace('__CARDS__', ''.join(cards))
             .replace('__ANI_MS__', str(ANI_MS)))
 open(os.path.join(PACK, 'preview.html'), 'w', encoding='utf-8').write(html)
 print('preview.html written; busy hotspot', hot['busy']['64'], 'interval', ANI_MS)
+
+# contact sheet used by the README
+from PIL import Image
+names = ['arrow', 'help', 'appstarting', 'busy_0', 'crosshair', 'ibeam', 'nwpen', 'no',
+         'sizens', 'sizewe', 'sizenwse', 'sizenesw', 'sizeall', 'uparrow', 'hand', 'pin', 'person']
+tile, cols = 250, 5
+rows = (len(names) + cols - 1) // cols
+sheet = Image.new('RGB', (cols * tile, rows * tile), (247, 251, 255))
+for i, n in enumerate(names):
+    im = Image.open(os.path.join(PACK, 'preview', n + '.png')).convert('RGBA').resize((tile - 16, tile - 16))
+    cell = Image.new('RGBA', (tile, tile), (247, 251, 255, 255))
+    cell.paste(im, ((tile - im.width) // 2, (tile - im.height) // 2), im)
+    sheet.paste(cell.convert('RGB'), ((i % cols) * tile, (i // cols) * tile))
+sheet.save(os.path.join(PACK, 'preview-sheet.png'))
+print('preview-sheet.png written')

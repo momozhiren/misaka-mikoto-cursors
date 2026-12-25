@@ -41,17 +41,17 @@ const writeState = (name, inner, hot) => {
 
 // 1 Normal
 writeState('arrow',
-  chibi('base') + arrowGlyph(AR.x, AR.y, AR.s).svg,
+  chibi('smile') + arrowGlyph(AR.x, AR.y, AR.s).svg,
   [AR.x, AR.y]);
 
 // 2 Help
 writeState('help',
-  chibi('base') + questionGlyph(206, 92, 0.6) + arrowGlyph(AR.x, AR.y, AR.s).svg,
+  chibi('help') + questionGlyph(206, 92, 0.6) + arrowGlyph(AR.x, AR.y, AR.s).svg,
   [AR.x, AR.y]);
 
 // 3 AppStarting
 writeState('appstarting',
-  chibi('base') + dotsRing(204, 96, 26, 3, -90, 9.5) + arrowGlyph(AR.x, AR.y, AR.s).svg,
+  chibi('sleepy') + dotsRing(204, 96, 26, 3, -90, 9.5) + arrowGlyph(AR.x, AR.y, AR.s).svg,
   [AR.x, AR.y]);
 
 // 4 Busy: 8 frames, rotating electric ring around electric chibi
@@ -69,7 +69,7 @@ for (let f = 0; f < 8; f++) {
     const a = ((f * 30 + k * 180 + 60) * Math.PI) / 180;
     ring += star(cx + Math.cos(a) * 175, cy + Math.sin(a) * 175, 13, '#FFD35C', '#E3A91E');
   }
-  fs.writeFileSync(`out/svg/busy_${f}.svg`, svgDoc(chibi('base', { hTarget: 380, bottom: 470, center: true }) + ring));
+  fs.writeFileSync(`out/svg/busy_${f}.svg`, svgDoc(chibi('electric', { hTarget: 380, bottom: 470, center: true }) + ring));
   busyFrames.push(`out/svg/busy_${f}.svg`);
 }
 
@@ -77,35 +77,35 @@ for (let f = 0; f < 8; f++) {
 const RIGHT = { hTarget: 400, bottom: 505, xRight: 504 };
 
 // 5 Crosshair
-writeState('crosshair', chibi('base', RIGHT) + crosshairGlyph(168, 172, 0.95), [168, 172]);
+writeState('crosshair', chibi('focused', RIGHT) + crosshairGlyph(168, 172, 0.95), [168, 172]);
 
 // 6 IBeam
-writeState('ibeam', chibi('base', RIGHT) + iBeamGlyph(142, 186, 0.95), [142, 186]);
+writeState('ibeam', chibi('focused', RIGHT) + iBeamGlyph(142, 186, 0.95), [142, 186]);
 
 // 7 NWPen
-writeState('nwpen', chibi('base', RIGHT) + penGlyph(92, 300, 0.9, 42).svg, [92, 300]);
+writeState('nwpen', chibi('wink', RIGHT) + penGlyph(92, 300, 0.9, 42).svg, [92, 300]);
 
 // 8 No
-writeState('no', chibi('base', RIGHT) + prohibitGlyph(166, 168, 70), [256, 256]);
+writeState('no', chibi('pout', RIGHT) + prohibitGlyph(166, 168, 70), [256, 256]);
 
 // 9-13 resize / move with electric chibi
-writeState('sizens', chibi('base', RIGHT) + doubleArrow(160, 224, 0, 215), [160, 224]);
-writeState('sizewe', chibi('base', RIGHT) + doubleArrow(154, 210, 90, 228), [154, 210]);
-writeState('sizenwse', chibi('base', RIGHT) + doubleArrow(166, 224, -45, 228), [166, 224]);
-writeState('sizenesw', chibi('base', RIGHT) + doubleArrow(166, 224, 45, 228), [166, 224]);
-writeState('sizeall', chibi('base', RIGHT) + fourWay(166, 224, 234), [166, 224]);
+writeState('sizens', chibi('focused', RIGHT) + doubleArrow(160, 224, 0, 215), [160, 224]);
+writeState('sizewe', chibi('focused', RIGHT) + doubleArrow(154, 210, 90, 228), [154, 210]);
+writeState('sizenwse', chibi('focused', RIGHT) + doubleArrow(166, 224, -45, 228), [166, 224]);
+writeState('sizenesw', chibi('focused', RIGHT) + doubleArrow(166, 224, 45, 228), [166, 224]);
+writeState('sizeall', chibi('electric', RIGHT) + fourWay(166, 224, 234), [166, 224]);
 
 // 14 Alternate
-writeState('uparrow', chibi('base', RIGHT) + upArrowGlyph(142, 208, 0.95), [142, 208]);
+writeState('uparrow', chibi('smile', RIGHT) + upArrowGlyph(142, 208, 0.95), [142, 208]);
 
 // 15 Hand / link
-writeState('hand', chibi('base', RIGHT) + handGlyph(104, 86, 0.9).svg, [104, 86]);
+writeState('hand', chibi('smile', RIGHT) + handGlyph(104, 86, 0.9).svg, [104, 86]);
 
 // 16 Pin
-writeState('pin', chibi('base', RIGHT) + pinGlyph(140, 332, 0.94).svg, [140, 332]);
+writeState('pin', chibi('focused', RIGHT) + pinGlyph(140, 332, 0.94).svg, [140, 332]);
 
 // 17 Person
-writeState('person', chibi('base', { hTarget: 452, center: true }), [256, 256]);
+writeState('person', chibi('smile', { hTarget: 452, center: true }), [256, 256]);
 
 const manifest = { states, busy: { frames: busyFrames, hot: [256, 262] } };
 fs.writeFileSync('out/svg/manifest.json', JSON.stringify(manifest, null, 2));
