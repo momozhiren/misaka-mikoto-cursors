@@ -80,6 +80,13 @@ python build.py       # 加白色描边、缩放到多尺寸、打包成 .cur / 
 - `src/build.py` + `src/curlib.py`：白描边、多尺寸缩放、写 `.cur` / `.ani` 二进制
 - `src/base/cut_base.png`：角色抠图素材
 
+## 反馈与建议
+
+有问题、想法或者想要别的角色/表情，欢迎：
+
+- 在 GitHub 提 [Issue](https://github.com/momozhiren/misaka-mikoto-cursors/issues)
+- 或者发邮件到 **3194448694@qq.com**（QQ 同号）
+
 ## 许可与声明
 
 - 代码部分（`src/`、`tools/`）：MIT，见 [LICENSE](LICENSE)。

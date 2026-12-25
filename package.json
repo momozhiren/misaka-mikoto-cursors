@@ -10,5 +10,6 @@
   },
   "dependencies": {
     "sharp": "^0.35.6"
-  }
+  },
+  "author": "momozhiren <3194448694@qq.com>"
 }
