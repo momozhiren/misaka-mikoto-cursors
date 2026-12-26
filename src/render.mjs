@@ -9,8 +9,13 @@ const jobs = [];
 for (const [name, _] of Object.entries(manifest.states)) jobs.push(name);
 manifest.busy.frames.forEach((f) => jobs.push(path.basename(f, '.svg')));
 
-for (const name of jobs) {
-  const svg = fs.readFileSync(`out/svg/${name}.svg`);
-  await sharp(svg, { density: 144 }).resize(1024, 1024, { fit: 'fill' }).png().toFile(`out/png/${name}.png`);
-}
+let next = 0;
+const worker = async () => {
+  while (next < jobs.length) {
+    const name = jobs[next++];
+    const svg = fs.readFileSync(`out/svg/${name}.svg`);
+    await sharp(svg, { density: 144 }).resize(1024, 1024, { fit: 'fill' }).png().toFile(`out/png/${name}.png`);
+  }
+};
+await Promise.all(Array.from({ length: 8 }, worker));
 console.log('rendered', jobs.length);
